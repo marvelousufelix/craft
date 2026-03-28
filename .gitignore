@@ -5,3 +5,5 @@ dist/
 *.env
 .env.local
 coverage/
+craft/
+craft-1/

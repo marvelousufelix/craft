@@ -55,11 +55,10 @@ router.post(
     };
 
     try {
+      // Capture current tier BEFORE mutation so isUpgrade comparison is correct
+      const currentTier = subscriptionService.getByUserId(userId).tier;
       const updated = subscriptionService.changeTier(userId, targetTier, billingCycle);
-      const isUpgrade = subscriptionService.isUpgrade(
-        subscriptionService.getByUserId(userId).tier,
-        targetTier,
-      );
+      const isUpgrade = subscriptionService.isUpgrade(currentTier, targetTier);
       const response: ApiResponse<Subscription> = {
         success: true,
         data: updated,

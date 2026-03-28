@@ -98,14 +98,29 @@ export function useSubscription() {
       } catch (err: unknown) {
         dispatch({
           type: 'ACTION_ERROR',
-          payload: err instanceof Error ? err.message : 'Failed to change plan',
+          payload: err instanceof Error ? err.message : 'Failed to upgrade plan',
         });
       }
     },
     [],
   );
 
-  const downgrade = upgrade; // same API call, different UX intent
+  // Intentionally separate from upgrade — same API call but distinct UX intent
+  const downgrade = useCallback(
+    async (targetTier: SubscriptionTier, billingCycle?: BillingCycle) => {
+      dispatch({ type: 'ACTION_START' });
+      try {
+        const result = await changePlan(targetTier, billingCycle);
+        dispatch({ type: 'ACTION_SUCCESS', payload: result });
+      } catch (err: unknown) {
+        dispatch({
+          type: 'ACTION_ERROR',
+          payload: err instanceof Error ? err.message : 'Failed to downgrade plan',
+        });
+      }
+    },
+    [],
+  );
 
   const cancel = useCallback(async (reason?: string) => {
     dispatch({ type: 'ACTION_START' });

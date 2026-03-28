@@ -29,6 +29,13 @@ const TIER_LABELS: Record<string, string> = {
   enterprise: 'Enterprise',
 };
 
+// Mirrors TIER_PRICE_CENTS from the API service — used for display only
+const TIER_PRICE_CENTS: Record<string, Record<string, number>> = {
+  free: { monthly: 0, yearly: 0 },
+  pro: { monthly: 2900, yearly: 29000 },
+  enterprise: { monthly: 29900, yearly: 299000 },
+};
+
 // ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
@@ -139,16 +146,11 @@ export function SubscriptionManagementPage() {
           Current Plan
         </h2>
 
-        <div style={styles.overviewGrid}>
+        <dl style={styles.overviewGrid}>
           <div>
             <dt style={styles.label}>Plan</dt>
             <dd style={{ margin: 0 }}>
-              <span
-                style={{
-                  ...styles.badge,
-                  background: tierColor,
-                }}
-              >
+              <span style={{ ...styles.badge, background: tierColor }}>
                 {TIER_LABELS[tier] ?? tier}
               </span>
             </dd>
@@ -175,7 +177,7 @@ export function SubscriptionManagementPage() {
               {priceUsdCents === 0 ? 'Free' : `${formatCurrency(priceUsdCents)} / ${billingCycle}`}
             </dd>
           </div>
-        </div>
+        </dl>
       </section>
 
       {/* ------------------------------------------------------------------ */}
@@ -274,7 +276,7 @@ export function SubscriptionManagementPage() {
               ? 'Your subscription will be cancelled at the end of the current billing period. This action cannot be undone.'
               : confirmAction.tier === 'free'
               ? 'Downgrading will reduce your limits. Make sure your usage fits within the Free tier before proceeding.'
-              : `You will be charged ${formatCurrency(0)} for the ${confirmAction.tier} plan.`
+              : `You will be charged ${formatCurrency(TIER_PRICE_CENTS[confirmAction.tier]?.[billingCycle] ?? 0)} / ${billingCycle} for the ${TIER_LABELS[confirmAction.tier]} plan.`
           }
           confirmLabel={confirmAction.type === 'cancel' ? 'Yes, Cancel' : 'Confirm'}
           dangerous={confirmAction.type === 'cancel' || confirmAction.tier === 'free'}
