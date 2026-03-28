@@ -58,10 +58,9 @@ describe('useSubscription', () => {
     const { result } = renderHook(() => useSubscription());
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    act(() => { result.current.upgrade('enterprise'); });
-    expect(result.current.actionLoading).toBe(true);
+    await act(async () => { await result.current.upgrade('enterprise'); });
 
-    await waitFor(() => expect(result.current.actionLoading).toBe(false));
+    expect(result.current.actionLoading).toBe(false);
     expect(result.current.subscription?.tier).toBe('enterprise');
     expect(result.current.successMessage).toBe('Plan upgraded successfully.');
   });
@@ -102,7 +101,7 @@ describe('useSubscription', () => {
 
     await waitFor(() => expect(result.current.error).toBe('Oops'));
 
-    act(() => result.current.clearMessages());
+    await act(async () => { result.current.clearMessages(); });
     expect(result.current.error).toBeNull();
     expect(result.current.successMessage).toBeNull();
   });

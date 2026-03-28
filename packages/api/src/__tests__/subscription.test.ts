@@ -85,14 +85,21 @@ describe('POST /api/subscription/change-plan', () => {
   });
 
   it('upgrades plan successfully', async () => {
+    // Use a dedicated user so shared in-memory state doesn't affect this test
+    const userId = 'user_upgrade_test';
+    const token = `Bearer ${makeToken(userId)}`;
+    // Seed the user on free tier so upgrade to enterprise is valid
+    await request(app).get('/api/subscription').set('Authorization', token);
+
     const res = await request(app)
       .post('/api/subscription/change-plan')
-      .set('Authorization', AUTH)
+      .set('Authorization', token)
       .send({ targetTier: 'enterprise', billingCycle: 'yearly' });
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.data.tier).toBe('enterprise');
     expect(res.body.data.billingCycle).toBe('yearly');
+    expect(res.body.message).toMatch(/upgraded/i);
   });
 
   it('rejects downgrade when usage exceeds new tier limits', async () => {

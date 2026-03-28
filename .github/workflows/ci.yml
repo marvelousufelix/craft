@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Install once at root, then run per-package jobs
+  # ---------------------------------------------------------------------------
+  api:
+    name: API — typecheck + test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install workspace dependencies
+        run: npm install
+
+      - name: Type-check (api)
+        working-directory: packages/api
+        run: npx tsc --noEmit
+
+      - name: Test (api)
+        working-directory: packages/api
+        run: npm test -- --ci --forceExit
+        env:
+          JWT_SECRET: ci-test-secret
+
+  web:
+    name: Web — typecheck + test + build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install workspace dependencies
+        run: npm install
+
+      - name: Type-check (web)
+        working-directory: apps/web
+        run: npx tsc --noEmit
+
+      - name: Test (web)
+        working-directory: apps/web
+        run: npm test -- --ci --forceExit
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:4000
+
+      - name: Build (web)
+        working-directory: apps/web
+        run: npm run build
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:4000
